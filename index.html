@@ -24,7 +24,7 @@
 
     /* Keeps the 16:9 ratio and fits cleanly inside any StoryMap embed box */
     .scene {
-      width: min(96vw, calc(86vh * 16 / 9));
+      width: min(96vw, calc(84vh * 16 / 9));
       aspect-ratio: 16 / 9;
       perspective: 1400px;
       cursor: pointer;
@@ -79,6 +79,7 @@
       font-size: 13px;
       color: #666;
       letter-spacing: 0.02em;
+      text-align: center;
       user-select: none;
     }
   </style>
@@ -96,11 +97,9 @@
     </div>
   </div>
 
-  <div class="hint" id="hint">Click postcard to flip ↻</div>
+  <div class="hint" id="hint">Click the postcard to see what made Peterborough feel like home for newcomers!</div>
 
   <script>
-    // Allows reusing this same file for all future postcards via URL parameters:
-    // e.g., ?front=card2-front.png&back=card2-back.png
     const params = new URLSearchParams(window.location.search);
     const frontFile = params.get('front');
     const backFile = params.get('back');
@@ -111,11 +110,12 @@
     const scene = document.getElementById('postcard');
     const card = document.getElementById('card');
     const hint = document.getElementById('hint');
+    const defaultCaption = 'Click the postcard to see what made Peterborough feel like home for newcomers!';
 
     function toggleFlip() {
       const flipped = card.classList.toggle('is-flipped');
       scene.setAttribute('aria-pressed', flipped);
-      hint.textContent = flipped ? 'Click to flip back ↺' : 'Click postcard to flip ↻';
+      hint.textContent = flipped ? 'Click to flip back ↺' : defaultCaption;
     }
 
     scene.addEventListener('click', toggleFlip);
