@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flippable Postcard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: transparent;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 12px;
+      overflow: hidden;
+    }
+
+    /* Keeps the 16:9 ratio and fits cleanly inside any StoryMap embed box */
+    .scene {
+      width: min(96vw, calc(86vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+      perspective: 1400px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .scene:focus-visible .card {
+      outline: 3px solid #6b4423;
+      outline-offset: 6px;
+      border-radius: 6px;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.4, 0.2, 0.2, 1);
+    }
+
+    .card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 4px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+      background: #e6dac0;
+    }
+
+    .face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .back {
+      transform: rotateY(180deg);
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #666;
+      letter-spacing: 0.02em;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scene" id="postcard" role="button" tabindex="0" aria-pressed="false" aria-label="Flip postcard">
+    <div class="card" id="card">
+      <div class="face front">
+        <img id="front-img" src="FRONT.png" alt="Front of postcard" />
+      </div>
+      <div class="face back">
+        <img id="back-img" src="BACK.png" alt="Back of postcard" />
+      </div>
+    </div>
+  </div>
+
+  <div class="hint" id="hint">Click postcard to flip ↻</div>
+
+  <script>
+    // Allows reusing this same file for all future postcards via URL parameters:
+    // e.g., ?front=card2-front.png&back=card2-back.png
+    const params = new URLSearchParams(window.location.search);
+    const frontFile = params.get('front');
+    const backFile = params.get('back');
+
+    if (frontFile) document.getElementById('front-img').src = frontFile;
+    if (backFile) document.getElementById('back-img').src = backFile;
+
+    const scene = document.getElementById('postcard');
+    const card = document.getElementById('card');
+    const hint = document.getElementById('hint');
+
+    function toggleFlip() {
+      const flipped = card.classList.toggle('is-flipped');
+      scene.setAttribute('aria-pressed', flipped);
+      hint.textContent = flipped ? 'Click to flip back ↺' : 'Click postcard to flip ↻';
+    }
+
+    scene.addEventListener('click', toggleFlip);
+    scene.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleFlip();
+      }
+    });
+  </script>
+
+</body>
+</html>
